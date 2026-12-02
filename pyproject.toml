@@ -1,0 +1,58 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "imejis"
+dynamic = ["version"]
+description = "Official imejis SDK for Python: list designs, read their editable fields and render images (bytes, public URLs, signed URLs, every size at once)."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.9"
+authors = [{ name = "imejis", email = "support@imejis.io" }]
+keywords = ["imejis", "image generation", "image api", "og image", "render", "sdk"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Developers",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3 :: Only",
+  "Topic :: Multimedia :: Graphics",
+  "Typing :: Typed",
+]
+dependencies = ["httpx>=0.24,<1"]
+
+[project.urls]
+Homepage = "https://imejis.io"
+Documentation = "https://imejis.io/docs"
+Source = "https://github.com/imejis/imejis-python"
+Issues = "https://github.com/imejis/imejis-python/issues"
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "pytest-asyncio>=0.23", "mypy>=1.10", "ruff>=0.5"]
+
+[tool.hatch.version]
+path = "src/imejis/_version.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/imejis"]
+
+[tool.hatch.build.targets.sdist]
+include = ["src/imejis", "tests", "README.md", "CHANGELOG.md", "LICENSE"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+
+[tool.mypy]
+strict = true
+files = ["src/imejis"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py39"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B"]

@@ -1,0 +1,59 @@
+# Generated from the imejis monorepo (integrations/sdk-python/mirror). Edit it there.
+#
+# Publishes `imejis` to PyPI when a version tag (for example 0.1.0) is pushed,
+# through PyPI trusted publishing (OIDC): no token is stored. PyPI also records
+# digital attestations that point at this public repository.
+#
+# One-time setup on pypi.org (a pending publisher works before the project
+# exists): owner `imejis`, repository `imejis-python`, workflow `publish.yml`,
+# environment `pypi`. In this repo, Settings > Environments > `pypi`.
+
+name: Publish
+
+on:
+  push:
+    tags:
+      - '*.*.*'
+
+jobs:
+  build:
+    name: Test and build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Check the tag matches the version
+        run: |
+          version="$(python -c "import re; print(re.search(r'\"(.+)\"', open('src/imejis/_version.py').read()).group(1))")"
+          if [ "${version}" != "${GITHUB_REF_NAME}" ]; then
+            echo "Tag ${GITHUB_REF_NAME} does not match version ${version}" >&2
+            exit 1
+          fi
+      - run: python -m pip install -e '.[dev]' build twine
+      - run: ruff check src tests
+      - run: mypy
+      - run: pytest -q
+      - run: python -m build
+      - run: twine check --strict dist/*
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist/
+
+  publish:
+    name: Publish to PyPI
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/project/imejis/
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@release/v1

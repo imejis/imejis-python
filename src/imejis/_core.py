@@ -87,7 +87,8 @@ def _dict(v: Any) -> Dict[str, Any]:
 def _num(v: Any) -> Optional[float]:
     if isinstance(v, bool) or not isinstance(v, (int, float)):
         return None
-    return v
+    num: float = v  # typed local: older mypy on 3.9 sees isinstance-narrowed v as Any
+    return num
 
 
 def to_design_summary(raw: Dict[str, Any]) -> Optional[DesignSummary]:
